@@ -54,7 +54,7 @@ The table below shows the hardware components used in the project, their connect
 
 The program is written in C/C++ using the Arduino-ESP32 framework. It also uses FreeRTOS to manage different tasks so that several operations can run at the same time.
 
-Our project implements the following laboratory modules:
+Our project implements seven main laboratory modules:
 
 #### 1. Task Management (Module 2)
 - Uses `xTaskCreatePinnedToCore()` to create and assign tasks to the two ESP32 processor cores.
@@ -86,9 +86,11 @@ Our project implements the following laboratory modules:
 - Pushbuttons use a hardware interrupt through the `onButtonPressISR` function.
 - `xSemaphoreGiveFromISR()` sends a signal from the interrupt to a FreeRTOS task, while `portYIELD_FROM_ISR()` allows the scheduler to switch tasks when needed.
 
-#### 5. Wi-Fi, MQTT & Blynk Dashboard Communication (Module 7 & IoT Dashboard)
+#### 5. Wi-Fi & MQTT Communication (Module 7)
 - Connects the ESP32 to Wi-Fi using `WIFI_STA` mode.
-- Uses **MQTT** (`PubSubClient` + `ArduinoJson` on `broker.hivemq.com:1883`) for board-to-board communication:
+- Uses the MQTT protocol to exchange information between the two ESP32 boards.
+- Uses `PubSubClient` for MQTT communication and `ArduinoJson` to format sensor data into JSON.
+- The system uses three MQTT topics:
 
 | MQTT Topic | Function |
 | :--- | :--- |
@@ -96,7 +98,19 @@ Our project implements the following laboratory modules:
 | `industrial/icms/motor1/alert` | Sends an alert message when a critical problem causes the motor to shut down. The message is retained by the MQTT broker. |
 | `industrial/icms/motor1/command` | Receives commands such as `START`, `STOP`, `RESET`, and `TOGGLE`. |
 
-- Uses **Blynk** (`BlynkSimpleEsp32`) for cloud dashboard monitoring and remote motor control via Virtual Pins:
+The MQTT broker used in this project is `broker.hivemq.com` on port `1883`.
+
+#### 6. Power Management (Module 8)
+- Disables Bluetooth at startup using `btStop()` because the project does not need Bluetooth communication.
+- Uses Modem Sleep to reduce power consumption when the motor is stopped and the system is in `IDLE` mode.
+- Enables Wi-Fi sleep using `WiFi.setSleep(true)`.
+- Reduces the CPU frequency to 80 MHz when the motor is idle.
+- When the motor starts again, the CPU frequency returns to 240 MHz to support normal system operations.
+
+#### 7. Blynk IoT Dashboard (Module 9)
+- Uses `BlynkSimpleEsp32` on the monitoring node (and combined simulation build) to sync live motor readings and remote controls with the Blynk web and mobile app.
+- Runs non-blockingly over the shared Wi-Fi connection alongside MQTT using `Blynk.config()` and `Blynk.run()`.
+- Maps five Virtual Pins for monitoring and control:
 
 | Blynk Virtual Pin | Data Type | Widget & Function |
 | :---: | :---: | :--- |
@@ -105,13 +119,6 @@ Our project implements the following laboratory modules:
 | `V2` | String | Label showing current condition and fault reason (`NORMAL`, `WARNING`, `CRITICAL`) |
 | `V3` | Integer (`0/1`) | Switch widget to remotely `START` (`1`) or `STOP` (`0`) the motor |
 | `V4` | Integer (`0/1`) | Push button widget to remotely `RESET` a latched critical fault |
-
-#### 6. Power Management (Module 8)
-- Disables Bluetooth at startup using `btStop()` because the project does not need Bluetooth communication.
-- Uses Modem Sleep to reduce power consumption when the motor is stopped and the system is in `IDLE` mode.
-- Enables Wi-Fi sleep using `WiFi.setSleep(true)`.
-- Reduces the CPU frequency to 80 MHz when the motor is idle.
-- When the motor starts again, the CPU frequency returns to 240 MHz to support normal system operations.
 
 ### 4. Operating States & Protection Thresholds
 
