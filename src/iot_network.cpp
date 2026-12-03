@@ -1,3 +1,3 @@
 #include "iot_network.h"
 
-// TODO: manage WiFi + MQTT connection, publish JSON data, and listen for commands
+// TODO: manage WiFi + MQTT + Blynk sync, publish JSON data, and handle remote commands
