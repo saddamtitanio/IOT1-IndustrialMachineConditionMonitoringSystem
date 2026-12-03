@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "author": "ICMS - ESP32 #2 Remote Monitoring & Alert Node",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-breadboard-half",
+      "id": "bb1",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -10,
+      "left": -175,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -185,
+      "left": 40,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 240,
+      "left": 115,
+      "attrs": { "volume": "0.5" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_normal",
+      "top": 9,
+      "left": 39.4,
+      "attrs": { "color": "green", "label": "NORMAL" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_normal",
+      "top": 84.6,
+      "left": 35.05,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_warn",
+      "top": 9,
+      "left": 97,
+      "attrs": { "color": "yellow", "label": "WARN" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_warn",
+      "top": 84.6,
+      "left": 92.65,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_crit",
+      "top": 9,
+      "left": 154.6,
+      "attrs": { "color": "red", "label": "CRIT" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_crit",
+      "top": 84.6,
+      "left": 150.25,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "btn_ctrl",
+      "top": 90.4,
+      "left": 222,
+      "rotate": 90,
+      "attrs": { "color": "blue", "bounce": "0" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_title",
+      "top": -50,
+      "left": -185,
+      "attrs": { "text": "ESP32 #2: Monitoring & Alert Node" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_btn",
+      "top": 58,
+      "left": 195,
+      "attrs": { "text": "Remote Reset" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:5V", "bb1:bp.1", "red", [ "h-20", "v20", "h205" ] ],
+    [ "esp:GND.2", "bb1:tn.1", "black", [ "h15", "v-10" ] ],
+    [ "esp:GND.1", "bb1:bn.1", "black", [ "h-15", "v65", "h200" ] ],
+    [ "bb1:tn.25", "bb1:bn.25", "black", [ "h25", "v172.8" ] ],
+
+    [ "led_normal:C", "bb1:4t.a", "", [ "$bb" ] ],
+    [ "led_normal:A", "bb1:5t.a", "", [ "$bb" ] ],
+    [ "r_normal:1", "bb1:5t.b", "", [ "$bb" ] ],
+    [ "r_normal:2", "bb1:5b.f", "", [ "$bb" ] ],
+    [ "bb1:4t.e", "bb1:tn.4", "black", [] ],
+    [ "esp:26", "bb1:5b.j", "green", [ "h-25", "v115", "h250" ] ],
+
+    [ "led_warn:C", "bb1:10t.a", "", [ "$bb" ] ],
+    [ "led_warn:A", "bb1:11t.a", "", [ "$bb" ] ],
+    [ "r_warn:1", "bb1:11t.b", "", [ "$bb" ] ],
+    [ "r_warn:2", "bb1:11b.f", "", [ "$bb" ] ],
+    [ "bb1:10t.e", "bb1:tn.9", "black", [] ],
+    [ "esp:27", "bb1:11b.j", "gold", [ "h-30", "v110", "h310" ] ],
+
+    [ "led_crit:C", "bb1:16t.a", "", [ "$bb" ] ],
+    [ "led_crit:A", "bb1:17t.a", "", [ "$bb" ] ],
+    [ "r_crit:1", "bb1:17t.b", "", [ "$bb" ] ],
+    [ "r_crit:2", "bb1:17b.f", "", [ "$bb" ] ],
+    [ "bb1:16t.e", "bb1:tn.14", "black", [] ],
+    [ "esp:14", "bb1:17b.j", "red", [ "h-35", "v105", "h365" ] ],
+
+    [ "btn_ctrl:2.l", "bb1:22t.e", "", [ "$bb" ] ],
+    [ "btn_ctrl:1.l", "bb1:24t.e", "", [ "$bb" ] ],
+    [ "btn_ctrl:2.r", "bb1:22b.f", "", [ "$bb" ] ],
+    [ "btn_ctrl:1.r", "bb1:24b.f", "", [ "$bb" ] ],
+    [ "bb1:24b.j", "bb1:bn.20", "black", [] ],
+    [ "esp:18", "bb1:22b.j", "purple", [ "h25", "v125", "h295" ] ],
+
+    [ "buzzer:1", "bb1:bn.11", "black", [ "v-45" ] ],
+    [ "buzzer:2", "bb1:14b.j", "magenta", [ "v-80" ] ],
+    [ "esp:13", "bb1:14b.f", "magenta", [ "h-40", "v75", "h345" ] ],
+
+    [ "esp:21", "bb1:27t.e", "blue", [ "h30", "v20" ] ],
+    [ "esp:22", "bb1:29t.e", "yellow", [ "h35", "v45" ] ],
+    [ "lcd1:VCC", "bb1:bp.6", "red", [ "h-20", "v315", "h90" ] ],
+    [ "lcd1:GND", "bb1:tn.6", "black", [ "h-15", "v135" ] ],
+    [ "lcd1:SDA", "bb1:27t.a", "blue", [ "h-25", "v155" ] ],
+    [ "lcd1:SCL", "bb1:29t.a", "yellow", [ "h-30", "v145" ] ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf",
+    "convertEol": true
+  },
+  "dependencies": {}
+}
