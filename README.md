@@ -103,6 +103,8 @@ Our implementation covers seven Digilab laboratory modules:
 | `V3` | Integer (`0/1`) | Switch widget to remotely `START` (`1`) or `STOP` (`0`) monitoring/control state |
 | `V4` | Integer (`0/1`) | Pushbutton widget to remotely `RESET` a latched critical fault |
 
+![Blynk Dashboard](docs/blynk_dashboard.png)
+
 ### 4. Operating States & Protection Thresholds
 
 The system classifies motor health into four operating states based on calibrated physical thresholds:
