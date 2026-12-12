@@ -49,8 +49,8 @@ void setMotorDriver(bool enable) {
 
 void initActuatorsAndLcd() {
 #if (NODE_ROLE == ROLE_SENSOR_NODE)
-    // Configure 5 kHz, 8-bit PWM on the motor control pin and keep it low during setup
-    ledcSetup(MOTOR_PWM_CHANNEL, 5000, 8);
+    // Configure 1 kHz, 8-bit PWM on GPIO 25 for the L298N IN1 input and keep it low during setup
+    ledcSetup(MOTOR_PWM_CHANNEL, 1000, 8);
     ledcAttachPin(PIN_MOTOR_DRV, MOTOR_PWM_CHANNEL);
     ledcWrite(MOTOR_PWM_CHANNEL, 0);
 #else

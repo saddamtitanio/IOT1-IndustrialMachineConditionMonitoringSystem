@@ -120,7 +120,7 @@
       "id": "lbl_drv",
       "top": 330,
       "left": 25,
-      "attrs": { "text": "MOSFET / Motor Driver" }
+      "attrs": { "text": "L298N Motor Driver" }
     },
     {
       "type": "wokwi-text",

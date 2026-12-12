@@ -63,8 +63,10 @@
 #define ACS712_ZERO_V 1.65f
 #define ACS712_SENSITIVITY 0.081f
 
-// Motor PWM duty cycle (0-255) and fault detection thresholds
-#define MOTOR_PWM_DUTY 95
+// Motor PWM duty cycle (0-255) for L298N on 7.4 V (2x18650) and fault thresholds
+#ifndef MOTOR_PWM_DUTY
+#define MOTOR_PWM_DUTY 200
+#endif
 #define CURRENT_WARN_THRES 1.30f
 #define CURRENT_CRIT_THRES 1.75f
 #define VIB_WARN_THRES 0.35f

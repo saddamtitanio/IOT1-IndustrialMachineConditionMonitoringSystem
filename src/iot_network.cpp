@@ -10,6 +10,7 @@
 #include <ArduinoJson.h>
 
 #if (NODE_ROLE == ROLE_MONITOR_NODE)
+#define BLYNK_PRINT Serial
 #include <BlynkSimpleEsp32.h>
 #endif
 
@@ -160,7 +161,6 @@ void mqttCommTask(void *) {
         blynkEnabled = true;
         Blynk.config(BLYNK_AUTH_TOKEN);
     }
-    uint32_t lastBlynkRetry = 0;
 #endif
 
     uint32_t lastWifiRetry = millis();
@@ -195,15 +195,7 @@ void mqttCommTask(void *) {
 
 #if (NODE_ROLE == ROLE_MONITOR_NODE)
         if (blynkEnabled) {
-            if (!Blynk.connected()) {
-                if (now - lastBlynkRetry >= 5000) {
-                    lastBlynkRetry = now;
-                    Serial.println("[BLYNK] Connecting to Blynk Cloud...");
-                    Blynk.connect(1500);
-                }
-            } else {
-                Blynk.run();
-            }
+            Blynk.run();
         }
 #endif
 
