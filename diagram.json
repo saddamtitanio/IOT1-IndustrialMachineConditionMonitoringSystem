@@ -27,6 +27,13 @@
       "attrs": { "volume": "0.5" }
     },
     {
+      "type": "wokwi-relay-module",
+      "id": "motor_drv",
+      "top": 250,
+      "left": 30,
+      "attrs": { "transistor": "pnp" }
+    },
+    {
       "type": "wokwi-mpu6050",
       "id": "mpu1",
       "top": 250,
@@ -38,7 +45,7 @@
       "id": "led_motor",
       "top": 6,
       "left": 61.4,
-      "attrs": { "color": "cyan", "label": "DC Motor" }
+      "attrs": { "color": "cyan", "label": "130 Motor" }
     },
     {
       "type": "wokwi-resistor",
@@ -110,6 +117,13 @@
     },
     {
       "type": "wokwi-text",
+      "id": "lbl_drv",
+      "top": 330,
+      "left": 25,
+      "attrs": { "text": "MOSFET / Motor Driver" }
+    },
+    {
+      "type": "wokwi-text",
       "id": "lbl_mpu",
       "top": 325,
       "left": 435,
@@ -132,7 +146,6 @@
     [ "esp:GND.1", "bb1:bn.1", "black", [ "h-15", "v65", "h200" ] ],
     [ "bb1:tn.50", "bb1:bn.50", "black", [ "h30", "v172.8" ] ],
     [ "bb1:6t.e", "bb1:tn.5", "black", [ "v19.2", "h-16.4", "v-118.2", "h26.8" ] ],
-    [ "bb1:7b.j", "bb1:tp.7", "red", [] ],
     [ "bb1:16t.e", "bb1:tn.13", "black", [ "h-9.6", "v-67.1" ] ],
     [ "esp:26", "bb1:17b.j", "green", [ "h-25", "v115", "h365" ] ],
     [ "bb1:22t.e", "bb1:tn.18", "black", [ "h-9.6", "v-67.1" ] ],
@@ -148,6 +161,12 @@
     [ "buzzer:1", "bb1:tn.19", "black", [ "v20" ] ],
     [ "buzzer:2", "bb1:25t.a", "magenta", [ "v25" ] ],
     [ "esp:13", "bb1:25t.e", "magenta", [ "h-40", "v-75", "h450" ] ],
+    [ "motor_drv:VCC", "bb1:bp.3", "red", [ "h-15", "v-57.8", "h50.2" ] ],
+    [ "motor_drv:GND", "bb1:bn.4", "black", [ "h-10", "v-39", "h54.8" ] ],
+    [ "motor_drv:COM", "bb1:bp.6", "red", [ "h19.2", "v-93.7" ] ],
+    [ "motor_drv:NO", "bb1:7b.j", "cyan", [ "h9.6", "v-133.4" ] ],
+    [ "motor_drv:IN", "bb1:3b.j", "cyan", [ "h-20", "v-115" ] ],
+    [ "esp:25", "bb1:3b.f", "cyan", [ "h-20", "v40", "h225" ] ],
     [ "esp:21", "bb1:48t.e", "blue", [ "h30", "v77.2", "h524.24" ] ],
     [ "esp:22", "bb1:50t.e", "yellow", [ "h35", "v86.8", "h538.44" ] ],
     [ "bb1:48t.d", "bb1:48b.f", "blue", [] ],
@@ -176,10 +195,10 @@
     [ "r_warn:2", "bb1:23b.f", "", [ "$bb" ] ],
     [ "led_warn:A", "bb1:23t.a", "", [ "$bb" ] ],
     [ "led_warn:C", "bb1:22t.a", "", [ "$bb" ] ],
-    [ "r_crit:1", "bb1:29t.b", "", [ "$bb" ] ],
-    [ "r_crit:2", "bb1:29b.f", "", [ "$bb" ] ],
     [ "led_crit:A", "bb1:29t.a", "", [ "$bb" ] ],
-    [ "led_crit:C", "bb1:28t.a", "", [ "$bb" ] ]
+    [ "led_crit:C", "bb1:28t.a", "", [ "$bb" ] ],
+    [ "r_crit:1", "bb1:29t.b", "", [ "$bb" ] ],
+    [ "r_crit:2", "bb1:29b.f", "", [ "$bb" ] ]
   ],
   "serialMonitor": { "convertEol": true, "display": "always", "newline": "lf" },
   "dependencies": {}
