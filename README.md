@@ -15,10 +15,10 @@ Small DC motors are commonly used in machines such as conveyor belts, cooling fa
 
 Overcurrent happens when a motor draws more electrical current than normal, usually because of a jammed shaft, mechanical overload, or worn windings. Excessive vibration can occur due to loose motor mounts, an unbalanced shaft, or worn bearings. Without continuous monitoring, the motor can overheat or burn out.
 
-To address this, our group built an Industrial Machine Condition Monitoring System that monitors a 3–6 V DC gear motor in real time using two ESP32 DevKit V1 boards and FreeRTOS. Rather than relying on a mechanical relay or external motor driver board, the motor is powered directly in series through the ACS712 sensor's screw terminals while ESP32 #1 tracks current and vibration, latches critical protection trips (dropping its `GPIO 25` PWM control output to `0`), and broadcasts real-time alerts.
+To address this, our group built an Industrial Machine Condition Monitoring System that monitors and protects a 3–6 V DC gear motor in real time using two ESP32 DevKit V1 boards and FreeRTOS. Instead of using a mechanical relay, ESP32 #1 drives the motor through an **L298N H-bridge motor driver module** powered by an external **7.4 V (2 × 18650)** battery pack (with one motor lead wired in series through the ACS712 sensor's screw terminals), allowing motor speed to be regulated via `1 kHz` LEDC PWM on `GPIO 25` and physically cut off immediately when a critical fault occurs.
 
 The system is divided into two physical ESP32 nodes:
-- **Sensor & Motor Node (ESP32 #1):** Reads motor current using an ACS712 current sensor wired in series with the DC motor and measures 3-axis vibration using an MPU6050 accelerometer/gyroscope. It evaluates operating conditions in real time, outputs the motor PWM control signal on `GPIO 25`, and latches critical fault trips.
+- **Sensor & Motor Node (ESP32 #1):** Reads motor current using an ACS712 current sensor wired in series with the DC motor and measures 3-axis vibration using an MPU6050 accelerometer/gyroscope. It evaluates operating conditions in real time, drives the L298N `IN1` input via PWM on `GPIO 25`, and immediately shuts off motor power when a critical fault latches.
 - **Monitoring & Alert Node (ESP32 #2):** Receives live sensor telemetry and fault alerts over Wi-Fi and MQTT, displays measurements and status on a 16x2 I2C LCD, drives status LEDs and an active buzzer, handles operator input from a single pushbutton, and syncs live data and remote controls (`START`, `STOP`, `RESET`) with a **Blynk IoT** dashboard.
 
 ---
@@ -39,8 +39,9 @@ The table below lists the physical hardware components used in our final breadbo
 
 | Component | Quantity | ESP32 Pin | Purpose & Wiring Notes |
 | :--- | :---: | :---: | :--- |
-| ESP32 DevKit V1 | 2 | — | ESP32 #1 (`sensor_node`) handles sensors and fault logic; ESP32 #2 (`monitor_node`) handles LCD, alerts, pushbutton input, and Blynk sync. |
-| DC Gear Motor (3–6 V) | 1 | `GPIO 25` (PWM control output, ESP32 #1) | Test load wired in series with the ACS712 `IP+`/`IP-` screw terminals on the 3.3 V DC rail (no relay or external motor driver module used on the breadboard; `GPIO 25` provides the 5 kHz LEDC PWM control signal if an external switch stage is attached). |
+| ESP32 DevKit V1 | 2 | — | ESP32 #1 (`sensor_node`) handles sensors and L298N motor control; ESP32 #2 (`monitor_node`) handles LCD, alerts, pushbutton input, and Blynk sync. |
+| L298N Motor Driver + 2×18650 Battery Pack (7.4 V) | 1 | `GPIO 25` (`IN1`, ESP32 #1) | Switches and regulates external 7.4 V motor power using 1 kHz LEDC PWM (`duty 200/255`), isolating stall currents from the ESP32 3.3 V rail and physically cutting off motor power on `STOP` or `CRITICAL` trips (`IN2` tied to `GND`, `ENA` enabled). |
+| DC Gear Motor (3–6 V) | 1 | — (`L298N OUT1/OUT2`) | Driven by the L298N output terminals with one motor lead routed in series through the ACS712 `IP+`/`IP-` screw terminals. |
 | ACS712 Current Sensor | 1 | `GPIO 34` (ESP32 #1) | Measures motor current in series with the load. Powered at 3.3 V and connected to ADC1 so analog readings work alongside Wi-Fi, with automatic 0 A baseline calibration at boot. |
 | MPU6050 Accelerometer/Gyro (GY-521) | 1 | `GPIO 21` (SDA), `GPIO 22` (SCL) (ESP32 #1) | Measures 3-axis acceleration over I2C (`0x68`) and subtracts the static gravity baseline to compute dynamic vibration in `g`. |
 | 16x2 LCD with I2C Backpack | 1 | `GPIO 21` (SDA), `GPIO 22` (SCL) (ESP32 #2) | Displays live motor current, vibration, connection state, and fault reasons over I2C (`0x27`). |
@@ -108,10 +109,10 @@ The system classifies motor health into four operating states based on calibrate
 
 | State | Condition | Action Taken |
 | :--- | :--- | :--- |
-| `IDLE` | System is manually stopped via pushbutton or Blynk and no fault is latched. | `GPIO 25` PWM output is set to `0`, green LED blinks slowly, buzzer is OFF, and Modem Sleep (`80 MHz`) is enabled. |
-| `NORMAL` | Current `< 1.30 A` and vibration `< 0.35 g`. | `GPIO 25` PWM control output is active, green LED stays solid ON, and buzzer stays OFF. |
-| `WARNING` | Current `>= 1.30 A` (up to `1.75 A`) or vibration `>= 0.35 g` (up to `0.80 g`). | System remains in `RUN` state, yellow LED turns ON, LCD alternates fault warning text, and buzzer beeps periodically. |
-| `CRITICAL` | Current `>= 1.75 A` or vibration `>= 0.80 g` for 3 consecutive samples (`150 ms`). | Fault latches (`Motor=TRIP`), `GPIO 25` PWM control output drops to `0`, red LED blinks rapidly, buzzer sounds continuously, and retained MQTT/Blynk alerts stay active until manually reset. |
+| `IDLE` | System is manually stopped (`STOP`) via pushbutton or Blynk and no fault is latched. | `GPIO 25` PWM is set to `0` (L298N physically turns motor OFF), green LED blinks slowly, buzzer is OFF, and Modem Sleep (`80 MHz`) power-saving measures are enabled. |
+| `NORMAL` | Current `< 1.30 A` and vibration `< 0.35 g` (unloaded bench baseline is typically `0.00–0.05 g`; `0.05–0.34 g` remains `NORMAL` headroom for minor table/mount vibration). | `GPIO 25` outputs 1 kHz PWM (`duty 200/255`) so the L298N drives the motor smoothly, green LED stays solid ON, and buzzer stays OFF. |
+| `WARNING` | Current `>= 1.30 A` (up to `1.74 A`) or vibration `>= 0.35 g` (up to `0.79 g`). | Motor continues running, yellow LED turns ON, LCD alternates fault warning text, and buzzer beeps periodically. |
+| `CRITICAL` | Current `>= 1.75 A` or vibration `>= 0.80 g` for 3 consecutive samples (`150 ms`). | Fault latches (`Motor=TRIP`), `GPIO 25` PWM drops to `0` so the L298N immediately shuts off motor power, red LED blinks rapidly, buzzer sounds continuously, and retained MQTT/Blynk alerts stay locked active until a manual `RESET` command is received. |
 
 ### 5. Source Code Structure
 
@@ -145,36 +146,55 @@ The system classifies motor health into four operating states based on calibrate
 
 To verify that the system works reliably in real-world conditions, we assembled both ESP32 circuits on a breadboard and tested how the system responds as the motor goes from smooth operation, to moderate strain, to a complete mechanical jam.
 
-1. **Startup Calibration & Normal Operation (`NORMAL`):**
-   - When the system is powered on, ESP32 #1 first performs an initial calibration while the motor is still disconnected/off. During this process, it records the current sensor's zero-current reference voltage (`0 A`) and measures the resting angle of the `MPU6050` accelerometer. This allows the system to establish a baseline for both electrical current and vibration. By doing so, it can distinguish actual motor vibrations from slight tilts in the table or breadboard where the system is installed.
-   - Once the motor starts running without any additional mechanical load, its current consumption remains below `1.30 A`, while its vibration level stays within the normal range of approximately `0.00–0.05 g`. ESP32 #1 continuously monitors these readings and sends them every second as JSON telemetry messages through Wi-Fi using the HiveMQ `MQTT` broker.
-   - Meanwhile, ESP32 #2 receives the transmitted data, indicated by the `*` connection symbol on the LCD. As long as the readings remain within the safe operating limits, the **green LED** stays continuously ON, and the LCD displays `M:RUN  ST:NORMAL`. This indicates that the motor is operating normally and that no abnormal conditions have been detected.
+### 1. Startup Calibration & Normal Operation (`NORMAL`)
 
-   ![Normal Operating State](docs/test_normal.jpg)
+- When the system is powered on, ESP32 #1 performs an initial calibration while the motor is turned off. It records the current sensor's zero-current reference voltage (`0 A`) and measures the resting angle of the `MPU6050` accelerometer. These measurements establish baseline values for current consumption and vibration. This allows the system to distinguish actual motor vibrations from external movements, such as slight tilts of the table or breadboard where the system is installed.
 
-2. **Moderate Mechanical Load & Early Warning (`WARNING`):**
-   - To test the system's ability to detect early signs of mechanical problems, additional resistance was introduced by gently pressing against the spinning motor shaft. The motor mount was also lightly tapped to simulate increased vibration, representing conditions such as mechanical wear, loose mounting, or an unusually heavy workload.
-   - As the motor experienced additional resistance, its electrical current increased into the warning range of `1.30–1.74 A`. Alternatively, the system could also trigger a warning if the measured vibration exceeded `0.35 g`.
-   - At this stage, the system does not latch a critical trip because the detected condition has not yet reached a critical safety limit. Instead, it provides an early warning so that the operator can identify and address the problem before it develops into a more serious failure.
-   - ESP32 #2 responds by turning off the green LED and activating the **yellow LED**. The active buzzer also produces short, periodic beeps to alert the operator. At the same time, the LCD alternates its bottom line between `M:RUN  ST:WARN!` and a message identifying the specific cause of the warning. This allows the operator to recognize both the operating condition and the reason the warning was triggered while the motor continues running.
+- Once the motor starts running without any additional mechanical load, its current consumption remains below `1.30 A`, while its vibration level stays within the normal range of approximately `0.00–0.05 g` (with any value below `0.35 g` classified as `NORMAL` to allow safe headroom for minor surface vibrations). ESP32 #1 continuously monitors these values and sends them every second as JSON telemetry messages over Wi-Fi through the HiveMQ `MQTT` broker.
 
-   ![Warning State Under Load](docs/test_warning.jpg)
+- ESP32 #2 receives the transmitted data, indicated by the `*` connection symbol on the LCD. As long as all measurements remain within their safe operating limits, the **green LED** stays ON, and the LCD displays `M:RUN ST:NORMAL`. This indicates that the motor is running normally and that the system has not detected any abnormal conditions.
 
-3. **Motor Stall Detection, Fault Latching, Remote Reset, and Power Saving (`CRITICAL` & `IDLE`):**
-   - To test the system's emergency fault detection capability, the motor shaft was deliberately held completely still to simulate a mechanical jam or motor stall. This condition is particularly dangerous because a motor that continues receiving electrical power while its rotor is unable to turn draws excessive current and can quickly overheat.
-   - During this test, the current increased beyond the system's critical safety threshold of `1.75 A`, reaching `1.77 A` as measured by the `ACS712` current sensor.
-   - To prevent false trips caused by brief electrical fluctuations, `conditionProcessorTask` requires three consecutive critical readings before confirming an overcurrent fault. With a `50 ms` sampling interval, this represents a total confirmation period of `150 ms`. Once the condition is confirmed, the system latches an `OVERCURRENT` fault (`Motor=TRIP`) and drops the `GPIO 25` PWM control signal to `0` (ready to cut off an external driver stage when attached).
-   - At the same time, ESP32 #1 publishes an urgent `retained MQTT alert` to notify ESP32 #2 of the emergency. Upon receiving the alert, ESP32 #2 activates the **red LED** with a fast flashing pattern, sounds a continuous buzzer alarm, and displays the measured current and vibration values on the LCD. During the test, the display showed `I:1.77A V:0.02g*`, followed by the `OVERCURRENT` fault message.
-   - Importantly, the system keeps the `CRITICAL` fault state and alarm active even after the physical obstruction on the shaft is released. This latched fault mechanism ensures an operator cannot miss a transient stall event and must deliberately acknowledge and clear the fault. To restore normal operation, the operator manually resets the system using either the physical pushbutton connected to `GPIO 18` or the Blynk application. The pushbutton uses a hardware interrupt (`ISR`), while ESP32 #2 and Blynk send a `RESET` command through `MQTT`. Once the reset command is processed, the latched fault is cleared, the alarm turns off, and normal monitoring resumes.
-   - In addition to fault protection, the system supports an `IDLE` mode when active operation is paused. When the operator presses the physical pushbutton during normal operation, the system transitions into `IDLE` mode (`STOP`), sets the `GPIO 25` PWM output to `0`, enables Wi-Fi `Modem Sleep`, and reduces the ESP32 CPU clock frequency to `80 MHz`. This keeps the nodes responsive to future commands while consuming less power during periods of inactivity.
+![Normal Operating State](docs/test_normal.jpg)
 
-   ![Critical Overcurrent Trip](docs/test_critical.jpg)
+### 2. Moderate Mechanical Load & Early Warning (`WARNING`)
+
+- To test the system's ability to detect early signs of mechanical problems, additional resistance was introduced by gently pressing against the rotating motor shaft. The motor mount was also lightly tapped to simulate increased vibration. These tests represent potential real-world conditions such as mechanical wear, loose mounting, or excessive workloads.
+
+- When additional resistance was applied, the motor's current consumption increased into the warning range of `1.30–1.74 A`. The system can also trigger a warning if the measured vibration exceeds `0.35 g`.
+
+- At this stage, the system does not trigger a critical shutdown because the measurements have not yet exceeded the critical safety limits. Instead, it activates an early warning to notify the operator of potentially abnormal operating conditions before they develop into more serious problems. The motor is allowed to continue running while the warning is active.
+
+- In response, ESP32 #2 turns OFF the green LED and activates the **yellow LED**. The active buzzer produces short, periodic beeps to alert the operator. Meanwhile, the LCD alternates its bottom line between `M:RUN ST:WARN!` and a message identifying the specific cause of the warning. This allows the operator to understand both the motor's current operating state and the condition that triggered the warning.
+
+![Warning State Under Load](docs/test_warning.jpg)
+
+### 3. Motor Stall Detection, Fault Latching, Remote Reset, and Power Saving (`CRITICAL` & `IDLE`)
+
+- To test the system's emergency protection, the motor shaft was deliberately held stationary to simulate a mechanical jam or motor stall. This condition is potentially dangerous because a motor that continues receiving electrical power while its shaft is unable to rotate can draw excessive current and overheat.
+
+- During this test, the current consumption exceeded the critical safety threshold of `1.75 A`, reaching `1.77 A` according to the `ACS712` current sensor.
+
+- To prevent false alarms caused by temporary electrical fluctuations, `conditionProcessorTask` requires three consecutive critical readings before confirming an overcurrent fault. Since the sampling interval is `50 ms`, the system takes a total of `150 ms` to confirm the condition. Once confirmed, it latches an `OVERCURRENT` fault, changes the motor state to `TRIP`, and sets the `GPIO 25` PWM output to `0` so the L298N motor driver immediately cuts off electrical power to the motor.
+
+- At the same time, ESP32 #1 publishes an urgent `retained MQTT alert` to notify ESP32 #2 of the fault. Upon receiving this alert, ESP32 #2 activates the **red LED** with a rapid flashing pattern and sounds a continuous buzzer alarm. The LCD also displays the measured current and vibration values. During testing, the readings appeared as `I:1.77A V:0.02g*`, followed by the `OVERCURRENT` fault message.
+
+- The system keeps the `CRITICAL` state, motor cutoff, and alarm active even after the physical obstruction is removed. This mechanism, known as **fault latching**, ensures that the motor cannot restart unexpectedly and that the operator is aware of the incident even after the jam clears.
+
+- To restore normal operation, the operator can reset the system using either the physical pushbutton connected to `GPIO 18` or the Blynk application. The physical pushbutton uses a hardware interrupt (`ISR`), while reset commands from ESP32 #2 and Blynk are transmitted through `MQTT`. Once the `RESET` command is processed, the system clears the latched fault, turns off the alarm, and restarts the motor.
+
+- Besides emergency protection, the system also supports an `IDLE` mode for periods when the motor is not actively operating. When the operator presses the physical pushbutton during normal operation, the system transitions into `IDLE` mode (`STOP`) and sets the `GPIO 25` PWM output to `0` to turn off the motor via the L298N. It then enables Wi-Fi `Modem Sleep` and reduces the ESP32 CPU clock frequency to `80 MHz`. These power-saving measures reduce energy consumption while keeping the ESP32 nodes responsive to incoming commands.
+
+![Critical Overcurrent Trip](docs/test_critical.jpg)
 
 ---
 
 ## Conclusion
 
-*To be completed after testing and evaluation.*
+The testing demonstrates that the developed motor monitoring and protection system can identify different operating conditions in real time and respond accordingly. During normal operation, the system continuously monitors motor current and vibration to ensure that both remain within acceptable limits. When moderate mechanical resistance or abnormal vibration is detected, it activates the `WARNING` state to inform the operator early without unnecessarily interrupting motor operation. However, when a critical condition such as a motor stall causes excessive current consumption, the system confirms the fault within `150 ms` and immediately cuts off motor power through the L298N driver to prevent potential overheating or damage.
+
+The integration of dual-ESP32 FreeRTOS multitasking, `ACS712` current sensing, `MPU6050` vibration detection, and `MQTT` communication through the HiveMQ broker allows the system to perform both local supervision and remote cloud synchronization. Through ESP32 #2, operators receive real-time LCD status updates and visual or audible alerts, while the single interrupt-driven pushbutton and Blynk dashboard provide convenient ways to stop, start, and reset the machine remotely. Furthermore, the latched fault mechanism ensures that the motor remains safely locked off after a critical event until deliberate operator intervention occurs.
+
+Overall, the system demonstrates a practical IoT-based machine condition monitoring and protection solution combining real-time condition classification, early fault warnings, automatic L298N emergency shutoff, wireless `MQTT`/Blynk integration, and `Modem Sleep` power-saving measures.
 
 ---
 

@@ -48,7 +48,7 @@
       "id": "led_motor",
       "top": 9,
       "left": 58.6,
-      "attrs": { "color": "cyan", "label": "130 Motor" }
+      "attrs": { "color": "cyan" }
     },
     {
       "type": "wokwi-resistor",
@@ -57,14 +57,6 @@
       "left": 54.25,
       "rotate": 90,
       "attrs": { "value": "220" }
-    },
-    {
-      "type": "wokwi-pushbutton-6mm",
-      "id": "btn_ctrl",
-      "top": 90.4,
-      "left": 183.6,
-      "rotate": 90,
-      "attrs": { "color": "blue", "bounce": "0" }
     },
     {
       "type": "wokwi-text",
@@ -85,7 +77,7 @@
       "id": "lbl_drv",
       "top": 325,
       "left": 15,
-      "attrs": { "text": "MOSFET / Motor Driver" }
+      "attrs": { "text": "L298N Motor Driver" }
     },
     {
       "type": "wokwi-text",
@@ -110,13 +102,6 @@
     [ "r_motor:1", "bb1:7t.b", "", [ "$bb" ] ],
     [ "r_motor:2", "bb1:7b.f", "", [ "$bb" ] ],
     [ "bb1:6t.e", "bb1:tn.5", "black", [] ],
-
-    [ "btn_ctrl:2.l", "bb1:18t.e", "", [ "$bb" ] ],
-    [ "btn_ctrl:1.l", "bb1:20t.e", "", [ "$bb" ] ],
-    [ "btn_ctrl:2.r", "bb1:18b.f", "", [ "$bb" ] ],
-    [ "btn_ctrl:1.r", "bb1:20b.f", "", [ "$bb" ] ],
-    [ "bb1:20b.j", "bb1:bn.17", "black", [] ],
-    [ "esp:18", "bb1:18b.j", "purple", [ "h25", "v115", "h260" ] ],
 
     [ "acs712:VCC", "bb1:tp.8", "red", [ "v15" ] ],
     [ "acs712:GND", "bb1:tn.9", "black", [ "v20" ] ],

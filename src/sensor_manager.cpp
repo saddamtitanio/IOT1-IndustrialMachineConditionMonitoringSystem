@@ -204,6 +204,7 @@ void vibrationSensorTask(void *) {
                     for (int i = 0; i < 2; i++) {
                         if (configureMpu(candidates[i])) {
                             mpuAddr = candidates[i];
+                            vTaskDelay(pdMS_TO_TICKS(30));
                             float ax, ay, az, tc;
                             if (readMpuSample(ax, ay, az, tc)) {
                                 baseAx = ax;
