@@ -1,156 +1,205 @@
 {
   "version": 1,
-  "author": "ICMS - ESP32 #2 Remote Monitoring & Alert Node",
+  "author": "Industrial Machine Condition Monitoring System",
   "editor": "wokwi",
   "parts": [
-    {
-      "type": "wokwi-breadboard-half",
-      "id": "bb1",
-      "top": 0,
-      "left": 0,
-      "attrs": {}
-    },
-    {
-      "type": "board-esp32-devkit-c-v4",
-      "id": "esp",
-      "top": -10,
-      "left": -175,
-      "attrs": {}
-    },
+    { "type": "wokwi-breadboard", "id": "bb1", "top": -3, "left": 2.8, "attrs": {} },
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -10, "left": -175, "attrs": {} },
     {
       "type": "wokwi-lcd1602",
       "id": "lcd1",
       "top": -185,
-      "left": 40,
+      "left": 345,
       "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "acs712",
+      "top": -120,
+      "left": 65,
+      "attrs": { "value": "190" }
     },
     {
       "type": "wokwi-buzzer",
       "id": "buzzer",
-      "top": 240,
-      "left": 115,
+      "top": -115,
+      "left": 225,
       "attrs": { "volume": "0.5" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "motor_drv",
+      "top": 250,
+      "left": 30,
+      "attrs": { "transistor": "pnp" }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "mpu1",
+      "top": 250,
+      "left": 445,
+      "attrs": { "accelX": "0.06", "accelY": "0", "accelZ": "1", "temperature": "28.5" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_motor",
+      "top": 6,
+      "left": 61.4,
+      "attrs": { "color": "cyan", "label": "130 Motor" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_motor",
+      "top": 81.6,
+      "left": 57.05,
+      "rotate": 90,
+      "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led_normal",
-      "top": 9,
-      "left": 39.4,
+      "top": 6,
+      "left": 157.4,
       "attrs": { "color": "green", "label": "NORMAL" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r_normal",
-      "top": 84.6,
-      "left": 35.05,
+      "top": 81.6,
+      "left": 153.05,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led_warn",
-      "top": 9,
-      "left": 97,
+      "top": 6,
+      "left": 215,
       "attrs": { "color": "yellow", "label": "WARN" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r_warn",
-      "top": 84.6,
-      "left": 92.65,
+      "top": 81.6,
+      "left": 210.65,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led_crit",
-      "top": 9,
-      "left": 154.6,
+      "top": 6,
+      "left": 272.6,
       "attrs": { "color": "red", "label": "CRIT" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r_crit",
-      "top": 84.6,
-      "left": 150.25,
+      "top": 81.6,
+      "left": 268.25,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-pushbutton-6mm",
       "id": "btn_ctrl",
-      "top": 90.4,
-      "left": 222,
+      "top": 87.4,
+      "left": 359.2,
       "rotate": 90,
       "attrs": { "color": "blue", "bounce": "0" }
     },
     {
       "type": "wokwi-text",
-      "id": "lbl_title",
-      "top": -50,
-      "left": -185,
-      "attrs": { "text": "ESP32 #2: Monitoring & Alert Node" }
+      "id": "lbl_acs",
+      "top": -148,
+      "left": 30,
+      "attrs": { "text": "ACS712 Current Sensor" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_drv",
+      "top": 330,
+      "left": 25,
+      "attrs": { "text": "MOSFET / Motor Driver" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_mpu",
+      "top": 325,
+      "left": 435,
+      "attrs": { "text": "MPU6050 Vibration" }
     },
     {
       "type": "wokwi-text",
       "id": "lbl_btn",
       "top": 58,
-      "left": 195,
-      "attrs": { "text": "Remote Reset" }
+      "left": 330,
+      "attrs": { "text": "Stop/Reset" }
     }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
-
-    [ "esp:5V", "bb1:bp.1", "red", [ "h-20", "v20", "h205" ] ],
+    [ "esp:3V3", "bb1:tp.1", "red", [ "h-20", "v-20", "h200" ] ],
     [ "esp:GND.2", "bb1:tn.1", "black", [ "h15", "v-10" ] ],
+    [ "esp:5V", "bb1:bp.1", "red", [ "h-20", "v20", "h190.39", "v-25.3" ] ],
     [ "esp:GND.1", "bb1:bn.1", "black", [ "h-15", "v65", "h200" ] ],
-    [ "bb1:tn.25", "bb1:bn.25", "black", [ "h25", "v172.8" ] ],
-
-    [ "led_normal:C", "bb1:4t.a", "", [ "$bb" ] ],
-    [ "led_normal:A", "bb1:5t.a", "", [ "$bb" ] ],
-    [ "r_normal:1", "bb1:5t.b", "", [ "$bb" ] ],
-    [ "r_normal:2", "bb1:5b.f", "", [ "$bb" ] ],
-    [ "bb1:4t.e", "bb1:tn.4", "black", [] ],
-    [ "esp:26", "bb1:5b.j", "green", [ "h-25", "v115", "h250" ] ],
-
-    [ "led_warn:C", "bb1:10t.a", "", [ "$bb" ] ],
-    [ "led_warn:A", "bb1:11t.a", "", [ "$bb" ] ],
-    [ "r_warn:1", "bb1:11t.b", "", [ "$bb" ] ],
-    [ "r_warn:2", "bb1:11b.f", "", [ "$bb" ] ],
-    [ "bb1:10t.e", "bb1:tn.9", "black", [] ],
-    [ "esp:27", "bb1:11b.j", "gold", [ "h-30", "v110", "h310" ] ],
-
-    [ "led_crit:C", "bb1:16t.a", "", [ "$bb" ] ],
-    [ "led_crit:A", "bb1:17t.a", "", [ "$bb" ] ],
-    [ "r_crit:1", "bb1:17t.b", "", [ "$bb" ] ],
-    [ "r_crit:2", "bb1:17b.f", "", [ "$bb" ] ],
-    [ "bb1:16t.e", "bb1:tn.14", "black", [] ],
-    [ "esp:14", "bb1:17b.j", "red", [ "h-35", "v105", "h365" ] ],
-
-    [ "btn_ctrl:2.l", "bb1:22t.e", "", [ "$bb" ] ],
-    [ "btn_ctrl:1.l", "bb1:24t.e", "", [ "$bb" ] ],
-    [ "btn_ctrl:2.r", "bb1:22b.f", "", [ "$bb" ] ],
-    [ "btn_ctrl:1.r", "bb1:24b.f", "", [ "$bb" ] ],
-    [ "bb1:24b.j", "bb1:bn.20", "black", [] ],
-    [ "esp:18", "bb1:22b.j", "purple", [ "h25", "v125", "h295" ] ],
-
-    [ "buzzer:1", "bb1:bn.11", "black", [ "v-45" ] ],
-    [ "buzzer:2", "bb1:14b.j", "magenta", [ "v-80" ] ],
-    [ "esp:13", "bb1:14b.f", "magenta", [ "h-40", "v75", "h345" ] ],
-
-    [ "esp:21", "bb1:27t.e", "blue", [ "h30", "v20" ] ],
-    [ "esp:22", "bb1:29t.e", "yellow", [ "h35", "v45" ] ],
-    [ "lcd1:VCC", "bb1:bp.6", "red", [ "h-20", "v315", "h90" ] ],
-    [ "lcd1:GND", "bb1:tn.6", "black", [ "h-15", "v135" ] ],
-    [ "lcd1:SDA", "bb1:27t.a", "blue", [ "h-25", "v155" ] ],
-    [ "lcd1:SCL", "bb1:29t.a", "yellow", [ "h-30", "v145" ] ]
+    [ "bb1:tn.50", "bb1:bn.50", "black", [ "h30", "v172.8" ] ],
+    [ "bb1:6t.e", "bb1:tn.5", "black", [ "v19.2", "h-16.4", "v-118.2", "h26.8" ] ],
+    [ "bb1:16t.e", "bb1:tn.13", "black", [ "h-9.6", "v-67.1" ] ],
+    [ "esp:26", "bb1:17b.j", "green", [ "h-25", "v115", "h365" ] ],
+    [ "bb1:22t.e", "bb1:tn.18", "black", [ "h-9.6", "v-67.1" ] ],
+    [ "esp:27", "bb1:23b.j", "gold", [ "h-30", "v110", "h425" ] ],
+    [ "bb1:28t.e", "bb1:tn.23", "black", [ "h-9.6", "v-67.1" ] ],
+    [ "esp:14", "bb1:29b.j", "red", [ "h-35", "v105", "h485" ] ],
+    [ "bb1:38b.j", "bb1:bn.31", "black", [] ],
+    [ "esp:18", "bb1:36b.j", "purple", [ "h25", "v125", "h430" ] ],
+    [ "acs712:VCC", "bb1:tp.5", "red", [ "v61.1", "h-26.8" ] ],
+    [ "acs712:GND", "bb1:tn.6", "black", [ "v20" ] ],
+    [ "acs712:SIG", "bb1:11t.a", "orange", [ "v25" ] ],
+    [ "bb1:11t.e", "esp:34", "orange", [ "v15", "h-290" ] ],
+    [ "buzzer:1", "bb1:tn.19", "black", [ "v20" ] ],
+    [ "buzzer:2", "bb1:25t.a", "magenta", [ "v25" ] ],
+    [ "esp:13", "bb1:25t.e", "magenta", [ "h-40", "v-75", "h450" ] ],
+    [ "motor_drv:VCC", "bb1:bp.3", "red", [ "h-15", "v-57.8", "h50.2" ] ],
+    [ "motor_drv:GND", "bb1:bn.4", "black", [ "h-10", "v-39", "h54.8" ] ],
+    [ "motor_drv:COM", "bb1:bp.6", "red", [ "h19.2", "v-93.7" ] ],
+    [ "motor_drv:NO", "bb1:7b.j", "cyan", [ "h9.6", "v-133.4" ] ],
+    [ "motor_drv:IN", "bb1:3b.j", "cyan", [ "h-20", "v-115" ] ],
+    [ "esp:25", "bb1:3b.f", "cyan", [ "h-20", "v40", "h225" ] ],
+    [ "esp:21", "bb1:48t.e", "blue", [ "h30", "v77.2", "h524.24" ] ],
+    [ "esp:22", "bb1:50t.e", "yellow", [ "h35", "v86.8", "h538.44" ] ],
+    [ "bb1:48t.d", "bb1:48b.f", "blue", [] ],
+    [ "bb1:50t.d", "bb1:50b.f", "yellow", [] ],
+    [ "lcd1:VCC", "bb1:bp.45", "red", [ "h-20", "v315", "h225" ] ],
+    [ "lcd1:GND", "bb1:tn.36", "black", [ "h-15", "v135" ] ],
+    [ "lcd1:SDA", "bb1:48t.a", "blue", [ "h-25", "v155" ] ],
+    [ "lcd1:SCL", "bb1:50t.a", "yellow", [ "h-30", "v145" ] ],
+    [ "mpu1:VCC", "bb1:tp.46", "red", [ "v-235" ] ],
+    [ "mpu1:GND", "bb1:bn.39", "black", [ "v-50" ] ],
+    [ "mpu1:SDA", "bb1:48b.j", "blue", [ "v-85" ] ],
+    [ "mpu1:SCL", "bb1:50b.j", "yellow", [ "v-85" ] ],
+    [ "btn_ctrl:1.l", "bb1:38t.e", "", [ "$bb" ] ],
+    [ "btn_ctrl:2.l", "bb1:36t.e", "", [ "$bb" ] ],
+    [ "btn_ctrl:1.r", "bb1:38b.f", "", [ "$bb" ] ],
+    [ "btn_ctrl:2.r", "bb1:36b.f", "", [ "$bb" ] ],
+    [ "led_motor:A", "bb1:7t.a", "", [ "$bb" ] ],
+    [ "led_motor:C", "bb1:6t.a", "", [ "$bb" ] ],
+    [ "r_motor:1", "bb1:7t.b", "", [ "$bb" ] ],
+    [ "r_motor:2", "bb1:7b.f", "", [ "$bb" ] ],
+    [ "r_normal:1", "bb1:17t.b", "", [ "$bb" ] ],
+    [ "r_normal:2", "bb1:17b.f", "", [ "$bb" ] ],
+    [ "led_normal:A", "bb1:17t.a", "", [ "$bb" ] ],
+    [ "led_normal:C", "bb1:16t.a", "", [ "$bb" ] ],
+    [ "r_warn:1", "bb1:23t.b", "", [ "$bb" ] ],
+    [ "r_warn:2", "bb1:23b.f", "", [ "$bb" ] ],
+    [ "led_warn:A", "bb1:23t.a", "", [ "$bb" ] ],
+    [ "led_warn:C", "bb1:22t.a", "", [ "$bb" ] ],
+    [ "led_crit:A", "bb1:29t.a", "", [ "$bb" ] ],
+    [ "led_crit:C", "bb1:28t.a", "", [ "$bb" ] ],
+    [ "r_crit:1", "bb1:29t.b", "", [ "$bb" ] ],
+    [ "r_crit:2", "bb1:29b.f", "", [ "$bb" ] ]
   ],
-  "serialMonitor": {
-    "display": "always",
-    "newline": "lf",
-    "convertEol": true
-  },
+  "serialMonitor": { "convertEol": true, "display": "always", "newline": "lf" },
   "dependencies": {}
 }
